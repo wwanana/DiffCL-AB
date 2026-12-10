@@ -1,0 +1,20 @@
+source,cohort,protocol,endpoint,estimate,ci95_low,ci95_high,unit
+Figure 4A,16 assay-matched pairs in 8 complexes,complex,Within-site concordance,84.4,72.9,95.8,percent
+Figure 4A,16 assay-matched pairs in 8 complexes,lh30,Within-site concordance,65.3,,,percent
+Figure 4D,8 complexes with antibody substitutions in both contact classes,complex,MAE at WT contact sites,1.51,,,kcal/mol
+Figure 4D,8 complexes with antibody substitutions in both contact classes,complex,MAE outside WT contacts,0.82,,,kcal/mol
+Figure 4D,8 complexes with antibody substitutions in both contact classes,complex,Paired MAE difference contact minus noncontact,0.70,-0.03,1.42,kcal/mol
+Figure 5A,219 antibody substitutions in 10 Fab complexes,complex,Mean absolute shift after high-attribution masking,0.0442,,,kcal/mol
+Figure 5A,219 antibody substitutions in 10 Fab complexes,complex,Mean absolute shift after matched random masking,0.0151,,,kcal/mol
+Figure 5A,219 antibody substitutions in 10 Fab complexes,complex,Paired masking excess,0.0292,0.0161,0.0442,kcal/mol
+Figure 5A,219 antibody substitutions in 10 Fab complexes,complex,WT-adjusted paired masking excess,0.0172,0.0071,0.0306,kcal/mol
+Figure 5C,10 held-out Fab complexes,complex,Local WT contact rate among high-attribution residues,0.68,,,percent
+Figure 5C,10 held-out Fab complexes,complex,Local WT contact rate after matched random selection,1.09,,,percent
+Figure 5C,10 held-out Fab complexes,complex,Local WT contact difference,-0.41,-0.95,0.05,percentage points
+Figure 5C,10 held-out Fab complexes,complex,Whole-Fab WT contact rate among high-attribution residues,7.32,,,percent
+Figure 5C,10 held-out Fab complexes,complex,Whole-Fab WT contact rate after matched random selection,10.04,,,percent
+Figure 5C,10 held-out Fab complexes,complex,Whole-Fab WT contact difference,-2.72,-5.75,0.23,percentage points
+Figure 5D,10 held-out Fab complexes,complex,Excess absolute contribution of the WT-MT feature product,0.0141,0.0080,0.0212,kcal/mol
+Figure 5,219 antibody substitutions in 10 Fab complexes,complex,Mean pairwise cross-seed rank correlation,0.199,,,Spearman rho
+Figure 5,219 antibody substitutions in 10 Fab complexes,complex,Three-seed convergence using the chain-mean reference,219,,,substitutions
+Figure 5,219 antibody substitutions in 10 Fab complexes,complex,Three-seed convergence using the zero reference,0,,,substitutions

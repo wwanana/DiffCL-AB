@@ -1,0 +1,2 @@
+model,dataset,test_records,RMSE_kcal_mol,R2,PCC,Spearman_rho
+OrigoAb-ddG,AB1101,1100,1.22,0.48,0.55,0.53

@@ -1,0 +1,40 @@
+dataset,configuration,RMSE_kcal_mol,R2,PCC,Spearman_rho
+AB645,Simple Diff,1.83,0.06,-0.04,-0.11
+S1131,Simple Diff,1.98,0.05,0.12,0.09
+AB1101,Simple Diff,1.95,-0.26,0.16,0.04
+AB645,Mamba→CNN,1.38,0.03,0.45,0.42
+S1131,Mamba→CNN,1.60,0.51,0.80,0.65
+AB1101,Mamba→CNN,1.37,0.12,0.47,0.43
+AB645,w/o CL I,1.30,-0.08,0.19,0.17
+S1131,w/o CL I,1.42,0.23,0.47,0.31
+AB1101,w/o CL I,1.41,-0.16,0.15,0.12
+AB645,w/o CL II,1.35,0.20,0.46,0.44
+S1131,w/o CL II,1.53,0.61,0.82,0.67
+AB1101,w/o CL II,1.34,0.13,0.44,0.40
+AB645,w/o CL I/II,1.49,-0.12,0.37,0.35
+S1131,w/o CL I/II,1.68,0.54,0.73,0.61
+AB1101,w/o CL I/II,1.50,-0.17,0.42,0.31
+AB645,Masked mutation-local block,1.78,0.18,0.44,0.46
+S1131,Masked mutation-local block,1.46,0.64,0.80,0.70
+AB1101,Masked mutation-local block,1.77,0.31,0.46,0.41
+AB645,Fixed gate (0.5),1.91,0.06,0.48,0.61
+S1131,Fixed gate (0.5),1.45,0.66,0.83,0.75
+AB1101,Fixed gate (0.5),1.69,0.38,0.64,0.75
+AB645,w/o pairwise loss,1.96,0.05,0.37,0.31
+S1131,w/o pairwise loss,1.41,0.67,0.73,0.67
+AB1101,w/o pairwise loss,1.58,0.24,0.51,0.48
+AB645,Masked signed difference,1.89,0.07,0.48,0.53
+S1131,Masked signed difference,1.40,0.61,0.71,0.66
+AB1101,Masked signed difference,1.68,0.35,0.47,0.51
+AB645,Masked absolute difference,1.90,0.06,0.46,0.51
+S1131,Masked absolute difference,1.43,0.67,0.73,0.62
+AB1101,Masked absolute difference,1.64,0.36,0.49,0.55
+AB645,Masked WT–MT product,1.93,0.03,0.43,0.48
+S1131,Masked WT–MT product,1.43,0.66,0.72,0.65
+AB1101,Masked WT–MT product,1.69,0.37,0.49,0.54
+AB645,Capacity-matched three-input fusion,1.91,0.05,0.47,0.49
+S1131,Capacity-matched three-input fusion,1.40,0.67,0.73,0.66
+AB1101,Capacity-matched three-input fusion,1.66,0.39,0.48,0.51
+AB645,OrigoAb-ddG,1.23,0.24,0.51,0.50
+S1131,OrigoAb-ddG,1.37,0.70,0.89,0.74
+AB1101,OrigoAb-ddG,1.22,0.48,0.55,0.53

@@ -1,0 +1,4 @@
+model,partition,test_records,RMSE_kcal_mol,PCC,Spearman_rho
+OrigoAb-ddG,Ordinary,645,1.23,0.51,0.50
+OrigoAb-ddG,Complex-held-out,645,1.35,0.22,0.25
+OrigoAb-ddG,LH30,645,2.05,0.14,0.13

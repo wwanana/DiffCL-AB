@@ -62,10 +62,25 @@ This is the selection rule present in the deposited final MutD trainer. The repo
 | `no_cl2` | Set CL-II weight to zero |
 | `no_cl` | Disable both contrastive objectives |
 | `simple_diff` | Retain WT, MT, and local features; remove signed difference, absolute difference, and product blocks |
+| `no_local` | Mask the mutation-local block before six-input fusion |
+| `fixed_gate` | Set each coordinate of the residual gate to 0.5 |
+| `no_pairwise` | Set the within-complex pairwise loss weight to zero |
+| `no_signed` | Mask the signed MT-minus-WT difference block |
+| `no_absolute` | Mask the absolute difference block |
+| `no_product` | Mask the elementwise WT–MT product block |
+| `simple_diff_matched` | Widen the three-input fusion hidden layer to match the trainable parameter count of the full model within 1% |
 
 The released CNN comparator uses pre-LayerNorm, a full-channel kernel-3 convolution with padding one, GELU, a linear projection and dropout, residual addition, output LayerNorm, and masked mean pooling. Parameters are shared across partners and WT/MT. It is an explicit comparator implementation because the original CNN module was not present in the supplied final source. The comparison is not parameter-count matched. Simple Diff uses a 3d → 2d → d fusion MLP rather than 6d → 2d → d. Consequently, these ablations change representation construction and parameterization; their results should be interpreted accordingly.
 
 All ablation runs use the same ordinary partitions and reference configuration as the complete model. No historical ablation run files are required to execute them, and no synthetic ablation predictions are included.
+
+A single-block mask preserves the six-input fusion width. The ablation suite schedules the twelve interventions. The ordinary suite supplies the full-model reference run. To schedule all interventions on all three datasets for seeds 42, 43 and 44, run `python run_suite.py --experiment ablation --seeds 42 43 44`. Adding `--plan-only` lists the 540 fits before training.
+
+## Screening metric
+
+`python -m scripts.top_decile_precision PREDICTIONS.csv` evaluates one model under one partition using the columns `seed,record_id,canonical_complex,y_true,y_pred`. To use the training runner's exports, include all held-out folds for each seed, for example `python -m scripts.top_decile_precision runs/AB1101/ordinary/full/seed*/fold*/predictions.csv`.
+
+For each complex with at least ten candidates, the evaluator ranks by increasing predicted ΔΔG and rounds the top tenth up, including all ties at the cutoff. It computes the fraction of selected variants with measured ΔΔG below zero. It averages precision over complexes within each seed and then over seeds. The optional `--by-complex FILE.csv` writes candidate counts and selection sizes.
 
 ## Matched external comparisons
 

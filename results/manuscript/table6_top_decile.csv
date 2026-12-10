@@ -1,0 +1,4 @@
+model,dataset,partition,eligible_complexes,precision_percent
+OrigoAb-ddG,AB1101,Ordinary,27,43.2
+OrigoAb-ddG,AB1101,Complex-held-out,27,31.1
+OrigoAb-ddG,AB1101,LH30,27,27.0

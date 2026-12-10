@@ -5,6 +5,7 @@ import subprocess
 import sys
 from pathlib import Path
 from diffcl.common import write_json
+from diffcl.experiments import VARIANTS
 
 def commands(experiment,datasets,output,backbone,config,seeds):
     for seed in seeds:
@@ -13,7 +14,7 @@ def commands(experiment,datasets,output,backbone,config,seeds):
             protocols=['ordinary','lh30'] if experiment=='all' else [experiment]
             jobs += [(d,p,'full',f) for d in datasets for p in protocols for f in range(1,6)]
         if experiment in ('all','ablation'):
-            jobs += [(d,'ordinary',v,f) for d in datasets for v in ['cnn','no_cl1','no_cl2','no_cl','simple_diff'] for f in range(1,6)]
+            jobs += [(d,'ordinary',v,f) for d in datasets for v in VARIANTS if v != 'full' for f in range(1,6)]
         if experiment in ('all','mutd','mutd_lh30') and 'AB1101' in datasets:
             jobs += [('AB1101',p,'full',1) for p in (['mutd','mutd_lh30'] if experiment=='all' else [experiment])]
         for d,p,v,f in jobs:

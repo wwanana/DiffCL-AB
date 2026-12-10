@@ -7,6 +7,7 @@ from diffcl.training import VARIANTS,ReleaseLitModel,DataBundle,ValidationHistor
 from dataset import _component_mutation_masks
 from run_experiment import prediction_frame
 from lit_model import MODEL_BATCH_KEYS,MUTATION_MASK_KEYS
+from diffcl.experiments import MASKED_BLOCK
 
 @pytest.mark.parametrize('variant',VARIANTS)
 def test_variant_gradients_and_frozen_backbone(toy,variant):
@@ -23,6 +24,26 @@ def test_variant_gradients_and_frozen_backbone(toy,variant):
     if variant=='no_cl2': assert net.cl2_weight==0 and net.cl1_weight>0
     if variant=='no_cl': assert not net.use_contrastive
     if variant=='simple_diff': assert net.model.state_difference_fusion.net[1].in_features==48
+    if variant == 'no_pairwise':
+        assert net.pairwise_weight == 0 and net.cl1_weight > 0 and net.cl2_weight > 0
+    if variant == 'fixed_gate':
+        inputs = torch.randn(4, 2 * net.model.model_dim)
+        gate = net.model.shared_state_encoder.fusion_gate(inputs)
+        torch.testing.assert_close(gate, torch.full_like(inputs[:, :net.model.model_dim], 0.5))
+    if variant in MASKED_BLOCK:
+        fusion = net.model.state_difference_fusion.eval()
+        dim = net.model.model_dim
+        x = torch.randn(2, 6 * dim)
+        expected = x.clone()
+        index = MASKED_BLOCK[variant]
+        expected[:, index*dim:(index+1)*dim] = 0
+        torch.testing.assert_close(fusion(x), fusion.net(expected))
+    if variant == 'simple_diff_matched':
+        reference = ReleaseLitModel({**cfg, 'variant': 'full'})
+        target = sum(p.numel() for p in reference.parameters() if p.requires_grad)
+        actual = sum(p.numel() for p in net.parameters() if p.requires_grad)
+        assert abs(actual - target) <= 0.01 * target
+        assert net.model.state_difference_fusion.net[1].in_features == 3 * net.model.model_dim
 
 @pytest.mark.parametrize('variant',VARIANTS)
 def test_lightning_train_validate_and_export(toy,variant,tmp_path):

@@ -9,6 +9,7 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 from diffcl.common import audit_partitions, Relations, sha256, write_json, metrics
+from diffcl.experiments import VARIANTS, variant_config
 
 def load_frames(args):
     if args.protocol in ('mutd','mutd_lh30'):
@@ -33,16 +34,22 @@ def load_frames(args):
     provenance.update(counts=counts,homology_sha256={n:sha256(Path(args.homology)/n) for n in ['sequences.fasta','all_vs_all.tsv']})
     return frames,provenance
 
-def prediction_frame(rows,fold):
+def prediction_frame(rows,fold,*,seed=None):
     df=pd.DataFrame(rows).rename(columns={'target_raw':'y_true','pred_raw':'y_pred'})
     df=df[['source_index','pdb_id','mutation','y_true','y_pred']].sort_values('source_index').reset_index(drop=True)
     df.insert(0,'fold',fold);df['error']=df.y_pred-df.y_true;df['abs_error']=abs(df.error)
+    if seed is not None:
+        df['seed'] = seed
+        df['record_id'] = df.source_index
+        # In the deposited benchmarks each normalized PDB ID identifies one parent complex.
+        df['canonical_complex'] = df.pdb_id.str.strip().str.upper()
     return df
 
 def run(args):
     frames,provenance=load_frames(args)
     cfg=json.loads(Path(args.config).read_text());selection=cfg.pop('selection')
-    cfg.update(model_locate=str(Path(args.backbone).resolve()),variant=args.variant,seed=args.seed,num_workers=args.workers)
+    cfg = variant_config(cfg, args.variant)
+    cfg.update(model_locate=str(Path(args.backbone).resolve()),seed=args.seed,num_workers=args.workers)
     provenance.update(protocol=args.protocol,dataset=args.dataset,variant=args.variant,seed=args.seed,config=cfg,selection=selection)
     if args.preflight:
         print(json.dumps({'status':'data and partitions valid','protocol':args.protocol,'dataset':args.dataset,'counts':provenance['counts']},indent=2));return provenance
@@ -92,7 +99,9 @@ def run(args):
     weights={n:p.detach().cpu() for n,p in net.named_parameters() if p.requires_grad}
     torch.save({'format':'diffcl-ab-trainable-v1','state_dict':weights,'config':cfg,'target_statistics':stats},out/'trainable_state.pt')
     final_trainer.test(net,dataloaders=bundle.loader(test,'test'),verbose=False)
-    predictions=prediction_frame(net.get_last_test_predictions(),args.fold if args.protocol in ('ordinary','lh30') else 0)
+    fold = args.fold if args.protocol in ('ordinary','lh30') else 0
+    predictions = prediction_frame(net.get_last_test_predictions(), fold, seed=args.seed)
+    predictions = predictions.assign(dataset=args.dataset, protocol=args.protocol, variant=args.variant)
     expected=test.record_id.to_numpy() if 'record_id' in test else np.arange(len(test))
     if list(predictions.source_index)!=sorted(expected): raise ValueError('Incomplete or duplicated test predictions')
     source=test.assign(source_index=expected).set_index('source_index').loc[predictions.source_index]
@@ -109,7 +118,7 @@ def parser():
     p.add_argument('--fold',type=int,choices=range(1,6),default=1);p.add_argument('--splits')
     p.add_argument('--homology');p.add_argument('--backbone',default='models/esm2_650m')
     p.add_argument('--config',default='configs/reference.json');p.add_argument('--output',required=True)
-    p.add_argument('--variant',choices=['full','cnn','no_cl1','no_cl2','no_cl','simple_diff'],default='full')
+    p.add_argument('--variant',choices=VARIANTS,default='full')
     p.add_argument('--seed',type=int,default=42);p.add_argument('--workers',type=int,default=0);p.add_argument('--preflight',action='store_true')
     return p
 

@@ -1,14 +1,18 @@
-# DiffCL-AB
+# OrigoAb-ddG
 
 Sequence-only prediction of mutation-induced changes in antibody–antigen binding affinity.
 
-This repository accompanies **“DiffCL-AB: A Sequence-Only Difference-Aware Contrastive Learning Framework for Predicting Antibody–Antigen Binding Affinity Changes upon Mutation.”** It provides the model, curated inputs, evaluation partitions, training and inference commands, component ablations, and structural case-analysis code.
+This repository accompanies **“OrigoAb-ddG: A Sequence-Only Difference-Aware Contrastive Learning Framework for Predicting Antibody–Antigen Binding Affinity Changes upon Mutation.”** It provides the model, curated inputs, evaluation partitions, training and inference commands, component ablations, and structural case-analysis code.
 
 The prediction target is ΔΔG = ΔG<sub>MT</sub> − ΔG<sub>WT</sub>, in kcal mol⁻¹. Positive values indicate weaker binding after mutation; negative values indicate stronger binding. Coordinates are not model inputs.
 
+## Revised manuscript results
+
+OrigoAb-ddG was submitted under the name DiffCL-AB, which remains in the repository URL, code and archived checkpoint. The [model results index](results/manuscript/README.md) links the reported benchmarks, the 39 ablation rows in Table 4, within-complex screening in Table 6, and the Figure 4–5 interpretability summaries. Each table names its test cohort. The 645 single substitutions in Table 3 are shared across partitions. The whole-complex analysis covers all 1,100 AB1101 records.
+
 ## Model
 
-DiffCL-AB uses frozen ESM2-650M residue embeddings [1] and one shared encoder for wild-type and mutant complexes. A compact interaction branch combines local convolution, learned latent tokens, and bidirectional cross-attention. A parallel Mamba branch [2] models sequence context. A residual gate integrates the two branches. Mutation-local features and explicit state comparisons—WT, MT, signed difference, absolute difference, and elementwise product—support ΔΔG regression.
+OrigoAb-ddG uses frozen ESM2-650M residue embeddings [1] and one shared encoder for wild-type and mutant complexes. A compact interaction branch combines local convolution, learned latent tokens, and bidirectional cross-attention. A parallel Mamba branch [2] models sequence context. A residual gate integrates the two branches. Mutation-local features and explicit state comparisons—WT, MT, signed difference, absolute difference, and elementwise product—support ΔΔG regression.
 
 Training combines standardized-target MSE, within-complex pairwise supervision, and two contrastive objectives. Same-complex, identical-input, and qualifying directly related sequence pairs are excluded from the contrastive negative pool. PDB identifiers and homology relationships are used for partitioning and loss construction; they are not regression features.
 
@@ -24,7 +28,7 @@ Training combines standardized-target MSE, within-complex pairwise supervision, 
 
 AB645 and AB1101 derive from AB-Bind [3]; AB645 is the single-substitution subset of this AB1101 release. S1131 derives from SKEMPI and the BindProfX benchmark [4,5]. The established benchmark names are retained even where curated row counts differ. See [data provenance](docs/data.md) for reconciliation, exclusions, repeated measurements, and mutation-count conventions.
 
-All six model variants run through the same training interface: `full`, `cnn`, `no_cl1`, `no_cl2`, `no_cl`, and `simple_diff`. Ablations use the ordinary folds. The full experiment matrix contains 107 fits for one seed, each comprising selection and refitting.
+The training interface supports the full model and twelve ablations on the ordinary folds. The [experiment guide](docs/experiments.md#ablations) lists the switch for each intervention. The complete matrix contains 212 selection/refit jobs per seed.
 
 The original final model source and AB1101-MutD checkpoint are deposited. The ordinary and low-homology CV manifests and the CNN comparator are explicit release implementations of the described protocols. They support new, reproducible evaluations; their outputs are not presented as recovered historical runs. The default optimization configuration is derived from the deposited final training configuration. [Protocol details](docs/experiments.md) specify these choices and how to use the same partitions for external comparison methods.
 
@@ -87,7 +91,7 @@ python run_suite.py --experiment mutd_lh30
 python run_suite.py --experiment all
 ```
 
-Use one family command or `all` with a fresh output directory. Existing nonempty run directories are protected from overwriting. `--datasets AB645`, `--seeds 42 43 44`, `--config PATH`, and `--output PATH` restrict or extend the matrix. Additional seeds vary training initialization while retaining the deposited evaluation partitions.
+Use one family command or `all` with a fresh output directory. Existing nonempty run directories are protected from overwriting. `--datasets AB645`, `--seeds 42 43 44`, `--config PATH`, and `--output PATH` restrict or extend the matrix. The default is seed 42. Pass `--seeds 42 43 44` for a three-seed evaluation on the same partitions. Calculate each metric on the pooled held-out folds within a seed before averaging it across seeds.
 
 A single fold can also be launched directly:
 
@@ -125,7 +129,7 @@ Recalculate the archived results without a GPU:
 python analyze_predictions.py --output runs/mutd_analysis
 ```
 
-The deposited 455 predictions give RMSE **1.658515**, PCC **0.715337**, and Spearman ρ **0.468264**. RMSE rounds to **1.66** at two decimal places; the manuscript's value of 1.65 is not obtained by ordinary rounding of this file. The analysis also reports assigned-nonbinder sensitivity, represented versus unrepresented complex backgrounds, and mutation-depth subsets. These diagnostics do not determine training settings.
+The deposited 455 predictions give RMSE **1.658515**, PCC **0.715337**, and Spearman ρ **0.468264**. This individual seed-42 RMSE rounds to **1.66**. Figure 2 reports **1.65** as a three-seed mean. The analysis also reports assigned-nonbinder sensitivity, represented versus unrepresented complex backgrounds, and mutation-depth subsets. These diagnostics do not determine training settings.
 
 ## Regenerate preprocessing and partitions
 
@@ -170,6 +174,7 @@ Outputs are written to `runs/figures/`. An existing case figure is provided at [
 | `data/splits/`, `data/protocols/`, `data/homology/` | CV manifests, fixed mutation-depth partitions, and sequence relationships |
 | `checkpoints/` | Final downstream checkpoint, normalization statistics, and core source hashes |
 | `assets/` | Compressed data/weight parts and a manifest for lossless local reconstruction |
+| [`results/manuscript/`](results/manuscript/README.md) | Model-level results from the revised OrigoAb-ddG manuscript |
 | `results/archived/` | Deposited individual predictions |
 | `results/verification/` | Release data audits and recomputed descriptive results |
 | `tests/`, `.github/workflows/` | CPU functionality tests and continuous checks |
@@ -184,4 +189,4 @@ Outputs are written to `runs/figures/`. An existing case figure is provided at [
 6. Steinegger M, Söding J. MMseqs2 enables sensitive protein sequence searching for the analysis of massive data sets. **Nature Biotechnology** 35, 1026–1028 (2017). [doi:10.1038/nbt.3988](https://doi.org/10.1038/nbt.3988).
 7. Hummer AM, Schneider C, Chinery L, Deane CM. Investigating the volume and diversity of data needed for generalizable antibody–antigen ΔΔG prediction. **Nature Computational Science** 5, 635–647 (2025). [doi:10.1038/s43588-025-00823-8](https://doi.org/10.1038/s43588-025-00823-8).
 
-For the DiffCL-AB manuscript, use [CITATION.cff](CITATION.cff). Please also cite the original data and software resources used in your analysis.
+The original software release is cited under the name DiffCL-AB in [CITATION.cff](CITATION.cff). The revised manuscript uses the name OrigoAb-ddG. Please also cite the data and software resources used in your analysis.

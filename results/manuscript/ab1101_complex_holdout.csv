@@ -1,0 +1,2 @@
+model,dataset,partition,test_records,RMSE_kcal_mol,PCC,Spearman_rho,PCC_seed_SD,PCC_CI95_low,PCC_CI95_high
+OrigoAb-ddG,AB1101,Complex-held-out,1100,2.190,0.387,0.317,0.014,0.093,0.627

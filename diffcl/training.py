@@ -12,16 +12,36 @@ from dataset import ProteinMutationDataset, MutationAwareCollator, MutationAware
 from lit_model import LitModel
 from model import masked_mean
 from diffcl.common import validate_frame
-
-VARIANTS=('full','cnn','no_cl1','no_cl2','no_cl','simple_diff')
+from diffcl.experiments import MASKED_BLOCK, VARIANTS, variant_config
 
 class SimpleDifferenceFusion(nn.Module):
-    def __init__(self,d,dropout):
+    def __init__(self,d,dropout,hidden_width=None):
         super().__init__();self.d=d
-        self.net=nn.Sequential(nn.LayerNorm(3*d),nn.Linear(3*d,2*d),nn.GELU(),nn.Dropout(dropout),nn.Linear(2*d,d),nn.LayerNorm(d))
+        width = 2*d if hidden_width is None else hidden_width
+        self.net=nn.Sequential(nn.LayerNorm(3*d),nn.Linear(3*d,width),nn.GELU(),nn.Dropout(dropout),nn.Linear(width,d),nn.LayerNorm(d))
     def forward(self,x):
         # Incoming blocks: WT, MT, signed delta, absolute delta, product, local.
         return self.net(torch.cat((x[...,:2*self.d],x[...,5*self.d:]),dim=-1))
+
+
+class BlockMaskFusion(nn.Module):
+    """Zero one d-dimensional block before the original six-block LayerNorm."""
+
+    def __init__(self, net, dim, index):
+        super().__init__()
+        self.net = net
+        self.dim = dim
+        self.index = index
+
+    def forward(self, x):
+        blocks = list(x.split(self.dim, dim=-1))
+        blocks[self.index] = torch.zeros_like(blocks[self.index])
+        return self.net(torch.cat(blocks, dim=-1))
+
+
+class FixedGate(nn.Module):
+    def forward(self, x):
+        return torch.full_like(x[..., :x.shape[-1] // 2], 0.5)
 
 class CNNBranch(nn.Module):
     """Declared residual CNN comparator: one shared kernel-3 sequence block."""
@@ -36,18 +56,31 @@ class CNNBranch(nn.Module):
 
 class ReleaseLitModel(LitModel):
     def __init__(self,cfg):
-        cfg=dict(cfg);variant=cfg.get('variant','full')
-        if variant not in VARIANTS: raise ValueError(variant)
-        if variant in ('no_cl1','no_cl'): cfg['cl1_weight']=0.
-        if variant in ('no_cl2','no_cl'): cfg['cl2_weight']=0.
-        if variant=='no_cl': cfg['use_contrastive']=False
+        variant = cfg.get('variant', 'full')
+        cfg = variant_config(cfg, variant)
         # Construct the same fusion path without requiring CUDA Mamba for CNN.
         strict=cfg.get('strict_reviewer_mode',True)
         if variant=='cnn': cfg.update(allow_mamba_fallback=True,strict_reviewer_mode=False)
         super().__init__(cfg);self.variant=variant
         if variant=='cnn': self.model.shared_state_encoder.mamba=CNNBranch(self.model.model_dim,self.model.dropout)
         self.strict_reviewer_mode=strict;self.cfg['strict_reviewer_mode']=strict
-        if variant=='simple_diff': self.model.state_difference_fusion=SimpleDifferenceFusion(self.model.model_dim,self.model.dropout)
+        dim = self.model.model_dim
+        fusion = self.model.state_difference_fusion
+        if variant in MASKED_BLOCK:
+            self.model.state_difference_fusion = BlockMaskFusion(fusion, dim, MASKED_BLOCK[variant])
+        elif variant == 'fixed_gate':
+            self.model.shared_state_encoder.fusion_gate = FixedGate()
+        elif variant == 'simple_diff':
+            self.model.state_difference_fusion = SimpleDifferenceFusion(dim, self.model.dropout)
+        elif variant == 'simple_diff_matched':
+            target = sum(p.numel() for p in fusion.parameters())
+            # Three-block fusion has (4d + 1) * width + 9d parameters.
+            width = max(1, round((target - 9*dim) / (4*dim + 1)))
+            matched = SimpleDifferenceFusion(dim, self.model.dropout, hidden_width=width)
+            full_count = sum(p.numel() for p in self.parameters() if p.requires_grad)
+            if abs(sum(p.numel() for p in matched.parameters()) - target) > 0.01 * full_count:
+                raise ValueError("Three-input fusion differs from the full model by more than 1%")
+            self.model.state_difference_fusion = matched
     def on_fit_start(self):
         if self.variant!='cnn': return super().on_fit_start()
         if any(p.requires_grad for p in self.model.encoder.parameters()): raise RuntimeError('ESM must remain frozen')
