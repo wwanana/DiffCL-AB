@@ -82,6 +82,8 @@ A single-block mask preserves the six-input fusion width. The ablation suite sch
 
 For each complex with at least ten candidates, the evaluator ranks by increasing predicted ΔΔG and rounds the top tenth up, including all ties at the cutoff. It computes the fraction of selected variants with measured ΔΔG below zero. It averages precision over complexes within each seed and then over seeds. The optional `--by-complex FILE.csv` writes candidate counts and selection sizes.
 
+Table 6 compares models on the same test candidates. When scoring full-model exports for that comparison, pass `--candidate-ids shared_candidates.csv` with one `record_id` per shared candidate for the partition. The evaluator applies that list before counting candidates per complex. With prefiltered predictions, the positional CSVs alone suffice.
+
 ## Matched external comparisons
 
 The manuscript's third-party methods are separate software packages. This repository provides the DiffCL-AB experiment family and interfaces for applying external methods to exactly the same data; it does not substitute new implementations for AttABseq, ProtAttBA, DDGPred, FoldX, or the PPI-model adaptations.

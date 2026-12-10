@@ -9,7 +9,7 @@ These tables give the aggregate results for OrigoAb-ddG and its ablations at the
 | [Table 3. Shared single substitutions](table3_shared_645.csv) | The same 645 AB1101 single substitutions under all three partitions |
 | [Table 4. Ablations](table4_ablations.csv) | Full model and 12 ablations on each of the three datasets |
 | [Table 5. Low-homology evaluation](table5_lh30.csv) | Five folds per dataset under the 30% sequence-identity restriction |
-| [Table 6. Within-complex top-decile precision](table6_top_decile.csv) | 27 AB1101 complexes with at least ten test candidates each |
+| [Table 6. Within-complex top-decile precision](table6_top_decile.csv) | 27 AB1101 complexes with at least ten test candidates each after restricting to candidates shared by the compared methods |
 | [Generalization to held-out complexes](ab1101_complex_holdout.csv) | All 1,100 AB1101 records across 32 parent complexes |
 | [Figure 2. Mutation-depth evaluation](figure2_mutation_depth.csv) | The same 455 annotated multiple-substitution records for both tests |
 | [Figure 3. Structural cases](../../data/cases/case_predictions.csv) | Three held-out combinations from complexes represented during single-substitution training |

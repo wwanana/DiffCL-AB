@@ -35,3 +35,18 @@ def test_screening_reads_native_trainer_predictions():
     detail, result = top_decile(pd.concat(folds))
     assert detail.canonical_complex.tolist() == ['ABCD']
     assert result['precision_percent'] == 100
+
+
+def test_shared_candidates_are_applied_before_complex_eligibility():
+    one_seed = pd.DataFrame({'record_id': range(20), 'canonical_complex': ['a']*10 + ['b']*10,
+                             'y_true': [-1]*10 + [0]*10, 'y_pred': list(range(10))*2})
+    frame = pd.concat([one_seed.assign(seed=42), one_seed.assign(seed=43)])
+    shared = range(1, 20)
+    _, full = top_decile(frame)
+    details, matched = top_decile(frame, candidate_ids=shared)
+    assert full['precision_percent'] == 50 and matched['precision_percent'] == 0
+    assert details.canonical_complex.tolist() == ['b','b']
+    with pytest.raises(ValueError, match='missing requested'):
+        top_decile(frame, candidate_ids=[999])
+    with pytest.raises(ValueError, match='same variants'):
+        top_decile(frame[(frame.seed == 42) | (frame.record_id == 0)], candidate_ids=shared)
